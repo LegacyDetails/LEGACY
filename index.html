@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legacy Details | Gold Standard Automotive Care</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-bright: #fcf6ba;
+            --black: #050505;
+            --card-bg: #0c0c0c;
+            --glass: rgba(15, 15, 15, 0.95);
+        }
+
+        html { scroll-behavior: smooth; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--black); color: white; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+        .mesh-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(circle at 2px 2px, rgba(212, 175, 55, 0.04) 1px, transparent 0);
+            background-size: 32px 32px; z-index: -2;
+        }
+
+        .metal-text {
+            background: linear-gradient(-45deg, #46370e 0%, #bf953f 22%, #fcf6ba 45%, #b38728 50%, #fcf6ba 55%, #bf953f 78%, #46370e 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-family: 'Cinzel', serif;
+            animation: chrome-shine 4s linear infinite;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .gold-box {
+            background: linear-gradient(-45deg, #46370e, #bf953f, #fcf6ba, #bf953f, #46370e);
+            background-size: 200% auto;
+            animation: chrome-shine 3s linear infinite;
+            color: black; padding: 6px 15px; font-weight: 900;
+            display: inline-block; width: auto; align-self: center; margin-bottom: 15px;
+            font-family: 'Cinzel', serif; text-transform: uppercase;
+            letter-spacing: 1px; font-size: 0.7rem; border-radius: 2px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        @keyframes chrome-shine { to { background-position: 200% center; } }
+
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 20px 8%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; background: rgba(5, 5, 5, 0.95); backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .nav-links a { color: #888; text-decoration: none; font-size: 0.75rem; letter-spacing: 2px; margin-left: 25px; transition: 0.3s; }
+        .nav-links a:hover { color: var(--gold); }
+
+        #hero {
+            height: 100vh; display: flex; align-items: center; padding: 0 10%;
+            background: linear-gradient(to right, var(--black) 35%, transparent);
+        }
+        .hero-title { font-size: 6.5rem; line-height: 0.8; }
+        .hero-img { position: absolute; right: 0; top: 0; width: 65%; height: 100%; object-fit: cover; z-index: -1; mask-image: linear-gradient(to left, black 75%, transparent); }
+
+        section { min-height: 100vh; padding: 120px 10%; display: flex; flex-direction: column; justify-content: center; position: relative; }
+        .section-header { text-align: center; margin-bottom: 60px; z-index: 2; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; z-index: 2; }
+        .card {
+            background: var(--card-bg); padding: 50px 30px; border: 1px solid #1a1a1a;
+            text-align: center; cursor: pointer; transition: 0.4s; display: flex; flex-direction: column;
+        }
+        .card:hover { border-color: var(--gold); transform: translateY(-10px); box-shadow: 0 10px 40px rgba(212, 175, 55, 0.15); }
+        
+        .price { font-size: 3.5rem; font-weight: 900; margin: 10px 0; font-family: 'Cinzel'; }
+        .price.matte { color: #555; }
+
+        .perks { list-style: none; text-align: left; margin: 20px 0; flex-grow: 1; }
+        .perks li { font-size: 0.85rem; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; color: #ccc; }
+        .perks li::before { content: "•"; color: var(--gold); font-weight: bold; }
+
+        #rainCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+        .form-box { max-width: 800px; margin: 0 auto; width: 100%; position: relative; z-index: 2;}
+        form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        input, select, textarea { background: #111; border: 1px solid #222; color: white; padding: 18px; width: 100%; font-family: 'Inter', sans-serif;}
+        textarea, select, .full { grid-column: span 2; }
+        
+        .submit-btn {
+            grid-column: span 2; 
+            background: linear-gradient(-45deg, #46370e, #bf953f, #fcf6ba, #bf953f, #46370e);
+            background-size: 200% auto;
+            color: #000; padding: 22px; border: none; 
+            font-weight: 900; text-transform: uppercase; cursor: pointer;
+            animation: chrome-shine 3s linear infinite;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            filter: brightness(1.25);
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* --- SUCCESS POPUP STYLES --- */
+        #successPopup {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none; /* Hidden by default */
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 10000; backdrop-filter: blur(15px);
+            text-align: center;
+        }
+        .popup-content {
+            padding: 40px; border: 1px solid var(--gold);
+            background: var(--card-bg); border-radius: 4px;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.2);
+        }
+
+        /* --- AI CHAT STYLES --- */
+        .chat-widget { position: fixed; bottom: 30px; right: 30px; z-index: 9999; display: flex; flex-direction: column; align-items: flex-end; }
+        .chat-launcher {
+            width: 65px; height: 65px; background: var(--gold); border-radius: 50%;
+            cursor: pointer; box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.5s; border: 2px solid var(--gold-bright);
+        }
+        .chat-window {
+            width: 360px; height: 550px; background: var(--glass);
+            border: 1px solid var(--gold); border-radius: 20px;
+            margin-bottom: 20px; display: none; flex-direction: column;
+            overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,1);
+            backdrop-filter: blur(20px);
+        }
+        .chat-header {
+            background: linear-gradient(90deg, #46370e, #bf953f);
+            padding: 20px; font-family: 'Cinzel'; font-weight: 900;
+            font-size: 0.85rem; color: black; display: flex; justify-content: space-between;
+        }
+        .chat-messages {
+            flex-grow: 1; padding: 20px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 15px;
+            background: radial-gradient(circle at center, #111 0%, #050505 100%);
+        }
+        .bot-msg {
+            background: #1a1a1a; padding: 14px 18px; border-radius: 18px 18px 18px 0;
+            font-size: 0.88rem; border: 1px solid #333; max-width: 85%; color: #eee;
+        }
+        .user-msg {
+            align-self: flex-end; background: linear-gradient(135deg, #d4af37, #b38728);
+            color: black; font-weight: 700; border-radius: 18px 18px 0 18px;
+            padding: 12px 16px; font-size: 0.88rem; max-width: 85%;
+        }
+        .chat-input-area { padding: 15px; border-top: 1px solid #222; display: flex; gap: 10px; background: #0a0a0a; }
+        #userInput { background: #151515; border: 1px solid #333; color: white; padding: 12px; border-radius: 8px; flex-grow: 1; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="mesh-bg"></div>
+
+    <div id="successPopup">
+        <div class="popup-content">
+            <h2 class="metal-text" style="font-size: 4rem; margin-bottom: 10px;">THANK YOU</h2>
+            <p style="letter-spacing: 3px; color: var(--gold); font-family: 'Inter'; font-weight: 300;">THE GOLD STANDARD AWAITS YOU</p>
+            <p style="color: #444; margin-top: 20px; font-size: 0.7rem;">REDIRECTING TO HOME...</p>
+        </div>
+    </div>
+
+    <nav>
+        <div class="metal-text" style="font-size: 1.5rem;">Legacy Details</div>
+        <div class="nav-links">
+            <a href="#quick-wash">Deals</a>
+            <a href="#exterior">Exterior</a>
+            <a href="#subscriptions">Memberships</a>
+            <a href="#booking" style="border:1px solid var(--gold); padding:8px 15px; color:var(--gold);">Book Now</a>
+        </div>
+    </nav>
+
+    <header id="hero">
+        <div class="hero-text">
+            <h1 class="metal-text hero-title">LEGACY<br>DETAILS</h1>
+            <p style="letter-spacing: 5px; color: #555;">GOLD STANDARD CARE</p>
+        </div>
+        <img src="https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&q=80&w=2000" class="hero-img" alt="Luxury Car">
+    </header>
+
+    <section id="quick-wash">
+        <div class="section-header">
+            <h2 class="metal-text" style="font-size: 3rem;">Maintenance Deals</h2>
+        </div>
+        <div class="grid">
+            <div class="card" onclick="book('Quick Wash ($30)')">
+                <h3 style="color:#444; font-family: 'Cinzel';">QUICK WASH</h3>
+                <div class="price matte">$30</div>
+                <ul class="perks">
+                    <li>PH Neutral Snow Foam</li>
+                    <li>Spotless Hand Dry</li>
+                </ul>
+            </div>
+            <div class="card" style="border: 1px solid var(--gold);" onclick="book('Quick Wash + ($50)')">
+                <h3 class="metal-text">QUICK WASH +</h3>
+                <div class="price metal-text">$50</div>
+                <ul class="perks">
+                    <li>Full Interior Vacuum</li>
+                    <li>Dash & Console Wipe Down</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="exterior">
+        <canvas id="rainCanvas"></canvas>
+        <div class="section-header">
+            <h2 class="metal-text" style="font-size: 3.5rem;">Exterior Perfection</h2>
+        </div>
+        <div class="grid">
+            <div class="card" onclick="book('Exterior Sedan ($65)')">
+                <h3 class="metal-text">SEDAN</h3>
+                <div class="price metal-text">$65</div>
+                <ul class="perks">
+                    <li>Iron Decontamination</li>
+                    <li>Clay Bar Treatment</li>
+                </ul>
+            </div>
+            <div class="card" onclick="book('Exterior SUV ($80)')">
+                <h3 class="metal-text">SUV</h3>
+                <div class="price metal-text">$80</div>
+                <ul class="perks">
+                    <li>Wheel Well Deep Clean</li>
+                    <li>Trim Restoration</li>
+                </ul>
+            </div>
+            <div class="card" style="border: 1px solid var(--gold);" onclick="book('Exterior Truck ($100)')">
+                <h3 class="metal-text">TRUCK</h3>
+                <div class="price metal-text">$100</div>
+                <ul class="perks">
+                    <li>Truck Bed Flush</li>
+                    <li>Ceramic Coating</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="subscriptions">
+        <div class="section-header">
+            <h2 class="metal-text" style="font-size: 3rem;">Legacy Memberships</h2>
+        </div>
+        <div class="grid">
+            <div class="card" onclick="book('Regular Subscription ($120/mo)')">
+                <div class="gold-box">PLAN 01</div>
+                <h3 class="metal-text">REGULAR CARE</h3>
+                <div class="price metal-text">$120<span style="font-size: 1rem; color:#444;">/mo</span></div>
+                <ul class="perks">
+                    <li>2 Full Details per Month</li>
+                    <li>Steam Sanitization</li>
+                </ul>
+            </div>
+            <div class="card" style="border: 1px solid var(--gold);" onclick="book('Elite Subscription ($215/mo)')">
+                <div class="gold-box">PLAN 02</div>
+                <h3 class="metal-text">ELITE LEGACY</h3>
+                <div class="price metal-text">$215<span style="font-size: 1rem; color:#444;">/mo</span></div>
+                <ul class="perks">
+                    <li>On-Call washing (2x Week)</li>
+                    <li>Engine Bay Restoration</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="booking">
+        <div class="section-header">
+            <h2 class="metal-text" style="font-size: 3rem;">Reservations</h2>
+        </div>
+        <div class="form-box">
+            <form id="resForm" action="https://formspree.io/f/xaqavoye" method="POST">
+                <input type="text" name="Full Name" placeholder="Full Name" required>
+                <input type="email" name="Email" placeholder="Your Email Address" required>
+                <input type="text" name="Contact Number" placeholder="Contact Number (Optional)">
+                
+                <select id="washSelect" name="Service Plan" class="full">
+                    <option>Quick Wash ($30)</option>
+                    <option>Quick Wash + ($50)</option>
+                    <option>Exterior Sedan ($65)</option>
+                    <option>Exterior SUV ($80)</option>
+                    <option>Exterior Truck ($100)</option>
+                    <option>Regular Subscription ($120/mo)</option>
+                    <option>Elite Subscription ($215/mo)</option>
+                </select>
+                <textarea name="Special Focus/Notes" rows="4" placeholder="Specific areas of focus?"></textarea>
+                
+                <button type="submit" class="submit-btn">Confirm Reservation</button>
+            </form>
+        </div>
+    </section>
+
+    <div class="chat-widget">
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header"><span>LEGACY CONCIERGE</span><span style="cursor:pointer" onclick="toggleChat()">×</span></div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="bot-msg">Welcome to the Gold Standard. Ask me about pricing or tell me how many cars you have for a quote.</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="userInput" placeholder="Ask about services...">
+                <button id="sendBtn" style="background:var(--gold); border:none; padding:0 15px; border-radius:8px; cursor:pointer; font-weight:900;">GO</button>
+            </div>
+        </div>
+        <div class="chat-launcher" onclick="toggleChat()">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </div>
+    </div>
+
+    <script>
+        // --- FORM SUBMISSION WITH CUSTOM POPUP & RELOAD ---
+        const form = document.getElementById('resForm');
+        const popup = document.getElementById('successPopup');
+
+        form.addEventListener("submit", function(ev) {
+            ev.preventDefault(); // Stop normal redirect
+            const data = new FormData(form);
+            const xhr = new XMLHttpRequest();
+            
+            xhr.open(form.method, form.action);
+            xhr.setRequestHeader("Accept", "application/json");
+            
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== XMLHttpRequest.DONE) return;
+                if (xhr.status === 200) {
+                    // Show our Gold Popup
+                    popup.style.display = 'flex';
+                    form.reset();
+                    // Wait 3 seconds, then reload to go back home
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 3500);
+                } else {
+                    alert("Submission failed. Please check your connection.");
+                }
+            };
+            xhr.send(data);
+        });
+
+        // --- DATA & LOGIC ---
+        const MENU = {
+            wash: { price: 30, name: "Quick Wash", perks: "PH Neutral Snow Foam and Spotless Hand Dry" },
+            plus: { price: 50, name: "Quick Wash +", perks: "Full Interior Vacuum and Dash/Console Wipe Down" },
+            sedan: { price: 65, name: "Sedan Exterior Perfection", perks: "Iron Decontamination and Clay Bar Treatment" },
+            suv: { price: 80, name: "SUV Exterior Perfection", perks: "Wheel Well Deep Clean and Trim Restoration" },
+            truck: { price: 100, name: "Truck Exterior Perfection", perks: "Truck Bed Flush and Heavy Duty Ceramic Coating" },
+            regular: { price: 120, name: "Regular Care Membership", perks: "2 Full Details per month with Steam Sanitization" },
+            elite: { price: 215, name: "Elite Legacy Membership", perks: "On-Call washing twice a week and Engine Bay Restoration" }
+        };
+
+        function getAiReply(input) {
+            input = input.toLowerCase();
+            const getQty = (text) => {
+                const words = {one: 1, two: 2, three: 3, four: 4, five: 5};
+                const digit = text.match(/\d+/);
+                if (digit) return parseInt(digit[0]);
+                const wordMatch = Object.keys(words).find(w => text.includes(w));
+                return wordMatch ? words[wordMatch] : 1;
+            };
+
+            const qty = getQty(input);
+            let reply = "";
+            let selected = null;
+            if (input.includes("plus") || (input.includes("wash") && input.includes("+"))) selected = MENU.plus;
+            else if (input.includes("wash")) selected = MENU.wash;
+            else if (input.includes("sedan")) selected = MENU.sedan;
+            else if (input.includes("suv")) selected = MENU.suv;
+            else if (input.includes("truck")) selected = MENU.truck;
+            else if (input.includes("elite")) selected = MENU.elite;
+            else if (input.includes("regular") || input.includes("plan 1")) selected = MENU.regular;
+
+            if (selected) {
+                const total = qty * selected.price;
+                const isMember = input.includes("membership") || input.includes("plan");
+                if (isMember && (selected === MENU.regular || selected === MENU.elite)) {
+                    reply = `The ${selected.name} is $${selected.price} per month. It includes ${selected.perks}.`;
+                } else {
+                    reply = `For ${qty} ${selected.name}(s), the total is $${total}. This includes ${selected.perks}.`;
+                }
+            } 
+            if (input.includes("save") || input.includes("saving")) {
+                reply = "Our Elite Legacy plan saves you over $50 a month compared to individual washes if you come in twice a week. It is our best value for high-end care.";
+            }
+            if (!reply) {
+                reply = "I can give you pricing for our Quick Washes, Exterior Perfection (Sedan/SUV/Truck), or our Legacy Memberships. What are you looking for today?";
+            }
+            return reply;
+        }
+
+        const chatMsgs = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function toggleChat() { 
+            const win = document.getElementById('chatWindow');
+            win.style.display = (win.style.display === 'flex') ? 'none' : 'flex'; 
+        }
+
+        function addMsg(text, isUser) {
+            const d = document.createElement('div');
+            d.className = isUser ? 'user-msg' : 'bot-msg';
+            d.innerText = text;
+            chatMsgs.appendChild(d);
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+        }
+
+        function handleSend() {
+            const val = userInput.value.trim();
+            if(!val) return;
+            addMsg(val, true);
+            userInput.value = "";
+            setTimeout(() => {
+                const reply = getAiReply(val);
+                addMsg(reply, false);
+            }, 600);
+        }
+
+        sendBtn.onclick = handleSend;
+        userInput.onkeypress = (e) => { if(e.key === "Enter") handleSend(); };
+
+        function book(val) {
+            document.getElementById('washSelect').value = val;
+            document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        const canvas = document.getElementById('rainCanvas');
+        const ctx = canvas.getContext('2d');
+        let drops = [];
+        function resize() { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+        window.onresize = resize; resize();
+        class RainDrop {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height;
+                this.speed = Math.random() * 5 + 5;
+                this.len = Math.random() * 20 + 10;
+                this.opacity = Math.random() * 0.4 + 0.1;
+            }
+            draw() {
+                ctx.strokeStyle = `rgba(212, 175, 55, ${this.opacity})`;
+                ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x, this.y + this.len); ctx.stroke();
+                this.y += this.speed; if (this.y > canvas.height) this.reset();
+            }
+        }
+        for(let i = 0; i < 100; i++) drops.push(new RainDrop());
+        function animate() { ctx.clearRect(0, 0, canvas.width, canvas.height); drops.forEach(d => d.draw()); requestAnimationFrame(animate); }
+        animate();
+    </script>
+</body>
+</html>
